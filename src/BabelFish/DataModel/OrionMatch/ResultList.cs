@@ -99,6 +99,8 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
         [G_NS.JsonProperty( Order = 4 )]
         public int CourseOfFireId { get; set; } = 1;
 
+        private ResultStatus? _status = null;
+
         /// <summary>
         /// Readonly. Gets the completion status of this Result List. 
         /// If this is a Virtual Match, the overall Result List status is based on the composite statuses of each parent and child result list.
@@ -107,17 +109,25 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
         [G_NS.JsonProperty( Order = 4, DefaultValueHandling = G_NS.DefaultValueHandling.Include )]
         public ResultStatus Status {
             get {
-                if (Metadata == null || Metadata.Count == 0)
-                    return ResultStatus.OFFICIAL;
+                if (_status != null)
+                    return _status.Value;
+
+                if (Metadata == null || Metadata.Count == 0) {
+                    _status = ResultStatus.OFFICIAL;
+                    return _status.Value;
+                }
 
                 if (Metadata.Count == 1) {
                     //This is likely a local match
                     var meta = Metadata.First().Value;
 
-                    if (meta.EndDate < DateTime.Today)
-                        return ResultStatus.OFFICIAL;
+                    if (meta.EndDate < DateTime.Today) {
+                        _status = ResultStatus.OFFICIAL;
+                        return _status.Value;
+                    }
 
-                    return meta.Status;
+                    _status = meta.Status;
+                    return _status.Value;
                 }
 
                 //If we get here, this would be a virtual match
@@ -146,11 +156,15 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
 
                 //If the parent's end date is in the past, or it's status is official, then the VM status is official
                 if (parentMetaData != null) {
-                    if (parentMetaData.EndDate < DateTime.Today)
-                        return ResultStatus.OFFICIAL;
+                    if (parentMetaData.EndDate < DateTime.Today) {
+                        _status = ResultStatus.OFFICIAL;
+                        return _status.Value;
+                    }
 
-                    if (parentMetaData.Status == ResultStatus.OFFICIAL)
-                        return ResultStatus.OFFICIAL;
+                    if (parentMetaData.Status == ResultStatus.OFFICIAL) {
+                        _status = ResultStatus.OFFICIAL;
+                        return _status.Value;
+                    }
                 }
 
                 bool allFuture = true;
@@ -165,15 +179,22 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
                     oneIsUnofficial |= (rlmd.Status == ResultStatus.UNOFFICIAL || rlmd.Status == ResultStatus.OFFICIAL || rlmd.EndDate < DateTime.Today);
                 }
 
-                if (allFuture)
-                    return ResultStatus.FUTURE;
-                if (oneIsIntermediate)
-                    return ResultStatus.INTERMEDIATE;
-                if (oneIsUnofficial)
-                    return ResultStatus.UNOFFICIAL;
+                if (allFuture) {
+                    _status = ResultStatus.FUTURE;
+                    return _status.Value;
+                }
+                if (oneIsIntermediate) {
+                    _status = ResultStatus.INTERMEDIATE;
+                    return _status.Value;
+                }
+                if (oneIsUnofficial) {
+                    _status = ResultStatus.UNOFFICIAL;
+                    return _status.Value;
+                }
 
                 //Theoretically, should never get here
-                return ResultStatus.OFFICIAL;
+                _status = ResultStatus.OFFICIAL;
+                return _status.Value;
             }
         }
 
