@@ -90,10 +90,25 @@ namespace Scopos.BabelFish.Responses.OrionMatchAPI {
         protected internal override DateTime GetCacheValueExpiryTime() {
 
             try {
-                //if today is between start/end then timeout is 30 sec, else, make is 5 min
                 if (DateTime.Today >= ResultList.StartDate && DateTime.Today <= ResultList.EndDate) {
-                    return DateTime.UtcNow.AddSeconds( 108 );
+                    // If the match is going on today, then we can cache the result for 18 seconds if the result list is small.
+                    // If the result list is large, then we will cache the result for a longer period of time, since it takes longer to process the result list and it is more likely to change.
+                    var itemCount = ResultList.Items.Count;
+                    if (ResultList.Team) {
+                        if (itemCount <= 4) {
+                            return DateTime.UtcNow.AddSeconds( 18 );
+                        } else {
+                            return DateTime.UtcNow.AddSeconds( 18 + Math.Min( 102, itemCount << 3 ) );
+                        }
+                    } else {
+                        if (itemCount <= 24) {
+                            return DateTime.UtcNow.AddSeconds( 18 );
+                        } else {
+                            return DateTime.UtcNow.AddSeconds( 18 + Math.Min( 102, itemCount >> 2 ) );
+                        }
+                    }
                 } else {
+                    // If the match is not going on today, then we can cache the result for 5 minutes, since it is unlikely to change.
                     return DateTime.UtcNow.AddMinutes( 5 );
                 }
             } catch (Exception ex) {
