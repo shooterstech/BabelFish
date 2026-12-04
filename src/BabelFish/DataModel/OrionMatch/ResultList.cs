@@ -100,6 +100,14 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
         public int CourseOfFireId { get; set; } = 1;
 
         /// <summary>
+        /// Calculating .Status is an expensive operations, since every child result list MetaData has to be checked. Then this gets really expensive
+        /// in a Result List Intermediate where Status is cheecked repeatedly, usually every row. To get around this performance hit, we will
+        /// cache ResultStatus and return it for any virtual match. 
+        /// </summary>
+        private ResultStatus? _resultStatusCache = null;
+        private DateTime _resultStatusCacheLastUpdated = DateTime.MinValue; // Expire the cache after 2 minute, since the status of a virtual match can change as child matches are updated.
+
+        /// <summary>
         /// Readonly. Gets the completion status of this Result List. 
         /// If this is a Virtual Match, the overall Result List status is based on the composite statuses of each parent and child result list.
         /// </summary>
@@ -107,18 +115,27 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
         [G_NS.JsonProperty( Order = 4, DefaultValueHandling = G_NS.DefaultValueHandling.Include )]
         public ResultStatus Status {
             get {
-                if (Metadata == null || Metadata.Count == 0)
+                if (Metadata == null || Metadata.Count == 0) {
+                    // This is likely a improperly constructed ResultList, but we will assume it's official, since there is no metadata to indicate otherwise.
                     return ResultStatus.OFFICIAL;
+                }
 
                 if (Metadata.Count == 1) {
-                    //This is likely a local match
+                    // This is likely a local match or one we are currently editing / updating.
+                    // By not caching the value, as the result list is updated, we will aleays return the current status of the result list, which is what we want.
                     var meta = Metadata.First().Value;
 
-                    if (meta.EndDate < DateTime.Today)
+                    if (meta.EndDate < DateTime.Today) {
                         return ResultStatus.OFFICIAL;
+                    }
 
                     return meta.Status;
+                } else if (_resultStatusCache != null && (DateTime.UtcNow - _resultStatusCacheLastUpdated).TotalSeconds < 120) {
+                    // Returned the cached value, which would exist if this were a Virtual Match that we read from the REST API. This is a performance optimization, since calculating the status of a virtual match is expensive.
+                    return _resultStatusCache.Value;
                 }
+
+                // If we get here, this is likely a virtual match that we read from the REST API, and we need to determine the status based on the parent and child result lists.
 
                 //If we get here, this would be a virtual match
                 //Find the parent's meta data
@@ -146,11 +163,17 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
 
                 //If the parent's end date is in the past, or it's status is official, then the VM status is official
                 if (parentMetaData != null) {
-                    if (parentMetaData.EndDate < DateTime.Today)
-                        return ResultStatus.OFFICIAL;
+                    if (parentMetaData.EndDate < DateTime.Today) {
+                        _resultStatusCache = ResultStatus.OFFICIAL;
+                        _resultStatusCacheLastUpdated = DateTime.UtcNow;
+                        return _resultStatusCache.Value;
+                    }
 
-                    if (parentMetaData.Status == ResultStatus.OFFICIAL)
-                        return ResultStatus.OFFICIAL;
+                    if (parentMetaData.Status == ResultStatus.OFFICIAL) {
+                        _resultStatusCache = ResultStatus.OFFICIAL;
+                        _resultStatusCacheLastUpdated = DateTime.UtcNow;
+                        return _resultStatusCache.Value;
+                    }
                 }
 
                 bool allFuture = true;
@@ -165,15 +188,25 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
                     oneIsUnofficial |= (rlmd.Status == ResultStatus.UNOFFICIAL || rlmd.Status == ResultStatus.OFFICIAL || rlmd.EndDate < DateTime.Today);
                 }
 
-                if (allFuture)
-                    return ResultStatus.FUTURE;
-                if (oneIsIntermediate)
-                    return ResultStatus.INTERMEDIATE;
-                if (oneIsUnofficial)
-                    return ResultStatus.UNOFFICIAL;
+                if (allFuture) {
+                    _resultStatusCache = ResultStatus.FUTURE;
+                    _resultStatusCacheLastUpdated = DateTime.UtcNow;
+                    return _resultStatusCache.Value;
+                }
+                if (oneIsIntermediate) {
+                    _resultStatusCache = ResultStatus.INTERMEDIATE;
+                    _resultStatusCacheLastUpdated = DateTime.UtcNow;
+                    return _resultStatusCache.Value;
+                }
+                if (oneIsUnofficial) {
+                    _resultStatusCache = ResultStatus.UNOFFICIAL;
+                    _resultStatusCacheLastUpdated = DateTime.UtcNow;
+                    return _resultStatusCache.Value;
+                }
 
                 //Theoretically, should never get here
-                return ResultStatus.OFFICIAL;
+                _resultStatusCache = ResultStatus.OFFICIAL;
+                return _resultStatusCache.Value;
             }
         }
 
