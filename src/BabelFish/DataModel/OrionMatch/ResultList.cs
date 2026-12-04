@@ -99,7 +99,12 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
         [G_NS.JsonProperty( Order = 4 )]
         public int CourseOfFireId { get; set; } = 1;
 
-        private ResultStatus? _status = null;
+        /// <summary>
+        /// Calculating .Status is an expensive operations, since every child result list MetaData has to be checked. Then this gets really expensive
+        /// in a Result List Intermediate where Status is cheecked repeatedly, usually every row. To get around this performance hit, we will
+        /// cache ResultStatus and return it for any virtual match. 
+        /// </summary>
+        private ResultStatus? _resultStatusCache = null;
 
         /// <summary>
         /// Readonly. Gets the completion status of this Result List. 
@@ -109,26 +114,26 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
         [G_NS.JsonProperty( Order = 4, DefaultValueHandling = G_NS.DefaultValueHandling.Include )]
         public ResultStatus Status {
             get {
-                if (_status != null)
-                    return _status.Value;
-
-                if (Metadata == null || Metadata.Count == 0) {
-                    _status = ResultStatus.OFFICIAL;
-                    return _status.Value;
-                }
 
                 if (Metadata.Count == 1) {
-                    //This is likely a local match
+                    // This is likely a local match or one we are currently editing / updating.
+                    // By not caching the value, as the result list is updated, we will aleays return the current status of the result list, which is what we want.
                     var meta = Metadata.First().Value;
 
                     if (meta.EndDate < DateTime.Today) {
-                        _status = ResultStatus.OFFICIAL;
-                        return _status.Value;
+                        return ResultStatus.OFFICIAL;
                     }
 
-                    _status = meta.Status;
-                    return _status.Value;
+                    return meta.Status;
+                } else if (_resultStatusCache != null) {
+                    // Returned the cached value, which would exist if this were a Virtual Match that we read from the REST API. This is a performance optimization, since calculating the status of a virtual match is expensive.
+                    return _resultStatusCache.Value;
+                } else if (Metadata == null || Metadata.Count == 0) {
+                    // This is likely a improperly constructed ResultList, but we will assume it's official, since there is no metadata to indicate otherwise.
+                    return ResultStatus.OFFICIAL;
                 }
+
+                // If we get here, this is likely a virtual match that we read from the REST API, and we need to determine the status based on the parent and child result lists.
 
                 //If we get here, this would be a virtual match
                 //Find the parent's meta data
@@ -157,13 +162,13 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
                 //If the parent's end date is in the past, or it's status is official, then the VM status is official
                 if (parentMetaData != null) {
                     if (parentMetaData.EndDate < DateTime.Today) {
-                        _status = ResultStatus.OFFICIAL;
-                        return _status.Value;
+                        _resultStatusCache = ResultStatus.OFFICIAL;
+                        return _resultStatusCache.Value;
                     }
 
                     if (parentMetaData.Status == ResultStatus.OFFICIAL) {
-                        _status = ResultStatus.OFFICIAL;
-                        return _status.Value;
+                        _resultStatusCache = ResultStatus.OFFICIAL;
+                        return _resultStatusCache.Value;
                     }
                 }
 
@@ -180,21 +185,21 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
                 }
 
                 if (allFuture) {
-                    _status = ResultStatus.FUTURE;
-                    return _status.Value;
+                    _resultStatusCache = ResultStatus.FUTURE;
+                    return _resultStatusCache.Value;
                 }
                 if (oneIsIntermediate) {
-                    _status = ResultStatus.INTERMEDIATE;
-                    return _status.Value;
+                    _resultStatusCache = ResultStatus.INTERMEDIATE;
+                    return _resultStatusCache.Value;
                 }
                 if (oneIsUnofficial) {
-                    _status = ResultStatus.UNOFFICIAL;
-                    return _status.Value;
+                    _resultStatusCache = ResultStatus.UNOFFICIAL;
+                    return _resultStatusCache.Value;
                 }
 
                 //Theoretically, should never get here
-                _status = ResultStatus.OFFICIAL;
-                return _status.Value;
+                _resultStatusCache = ResultStatus.OFFICIAL;
+                return _resultStatusCache.Value;
             }
         }
 
