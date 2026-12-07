@@ -76,7 +76,7 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
             this.MatchStructure.Match = this;
 
             if (this.CheckSum != CalculateChecksum().ToString()) {
-                _logger.Error( $"Checksum mismatch for Match {MatchID}. Calculated Checksum: {CalculateChecksum()}, Checksum in data: {this.CheckSum}. This may indicate that the data was modified after it was last saved, or that there was an error during serialization or deserialization." );
+                _logger.Warn( $"Checksum mismatch for Match {MatchID}. Calculated Checksum: {CalculateChecksum()}, Checksum in data: {this.CheckSum}. This may indicate that the data was modified after it was last saved, or that there was an error during serialization or deserialization." );
             }
         }
 

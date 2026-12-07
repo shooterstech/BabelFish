@@ -53,6 +53,17 @@ namespace Scopos.BabelFish.DataModel.Common {
         public static readonly Permission CLUB_MANAGE_RANGE = new Permission( "club.manage_range", "Ability to view and manage the Club's Athena Range remotely." );
 
         /// <summary>
+        /// Represents permission to create or edit a news posts for a Club's newsfeed.
+        /// </summary>
+        public static readonly Permission CLUB_MANAGE_NEWSFEED = new Permission( "club.create_newsfeed_post", "Ability to create a newsfeed post for the club." );
+
+        /// <summary>
+        /// Grants the ability to delete a club newsfeed post.
+        /// </summary>
+        /// <remarks>Really should be removed in favor of a single CLUB_MANAGE_NEWSFEED permission.</remarks>
+        public static readonly Permission CLUB_DELETE_NEWSFEED_POST = new Permission( "club.delete_newsfeed_post", "Ability to delete a newsfeed post for the club." );
+
+        /// <summary>
         /// May make payments to renew a Club's Orion licenses, subscriptions, and warrentees.
         /// </summary>
         public static readonly Permission CLUB_PAYER = new Permission( "club.payer", "May make payments to renew a Club's Orion licenses, subscriptions, and warrentees." );
