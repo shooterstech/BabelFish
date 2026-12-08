@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
 using Scopos.BabelFish.APIClients;
-using Scopos.BabelFish.DataModel.AttributeValue;
 using Scopos.BabelFish.DataModel.OrionMatch;
 using Scopos.BabelFish.Requests.OrionMatchAPI;
 
@@ -36,35 +32,35 @@ namespace Scopos.BabelFish.Responses.OrionMatchAPI {
             } else {
                 throw new ArgumentException( $"Parameter Request is of unexpected type ${Request.GetType()}." );
             }
-		}
+        }
 
         /// <inheritdoc />
 		public bool HasMoreItems {
-			get {
-				return this.HasOkStatusCode && !string.IsNullOrEmpty( Value.ResultList.NextToken );
-			}
-		}
+            get {
+                return this.HasOkStatusCode && !string.IsNullOrEmpty( Value.ResultList.NextToken );
+            }
+        }
 
-		/// <summary>
-		/// Deserilization of a AttributeValueDataPacket is handled by the overridden ReadJson()
-		/// method of AttributeValueDataPacketConverter class. Because to deserialize an AttributeValue
-		/// the Definition of the Attribute must be known. And reading the Definition is an IO bound
-		/// Async call. But ReadJson() is not Async and can't be made async because it is overridden.
-		/// To get around this limitation, the Task is assigned to AttributeValueTask (instead
-		/// of awaiting and assigning to AttributeValue. The awaiting of AttributeValueTask
-		/// is then handled in an async call sepeartly.
-		/// </summary>
-		/// <returns></returns>
-		protected internal async Task PostResponseProcessingAsync() {
+        /// <summary>
+        /// Deserilization of a AttributeValueDataPacket is handled by the overridden ReadJson()
+        /// method of AttributeValueDataPacketConverter class. Because to deserialize an AttributeValue
+        /// the Definition of the Attribute must be known. And reading the Definition is an IO bound
+        /// Async call. But ReadJson() is not Async and can't be made async because it is overridden.
+        /// To get around this limitation, the Task is assigned to AttributeValueTask (instead
+        /// of awaiting and assigning to AttributeValue. The awaiting of AttributeValueTask
+        /// is then handled in an async call sepeartly.
+        /// </summary>
+        /// <returns></returns>
+        protected internal async Task PostResponseProcessingAsync() {
             //Value (and subsequently Value.ResultCOF) could be null if the asked for result cof id doesn't exist or can not be converted.
             if (Value != null) {
                 foreach (var resultEvent in Value.ResultList.Items) {
-                    await PostResponseProcessingForResultEventsAsync(resultEvent);
+                    await PostResponseProcessingForResultEventsAsync( resultEvent );
                 }
             }
         }
 
-        private async Task PostResponseProcessingForResultEventsAsync( ResultEvent resultEvent) {
+        private async Task PostResponseProcessingForResultEventsAsync( ResultEvent resultEvent ) {
             //If the Attr Definition can not be found, remove it.
             List<AttributeValueDataPacketMatch> avToRemove = new List<AttributeValueDataPacketMatch>();
             foreach (var attributeValue in resultEvent.Participant.AttributeValues) {
@@ -94,10 +90,25 @@ namespace Scopos.BabelFish.Responses.OrionMatchAPI {
         protected internal override DateTime GetCacheValueExpiryTime() {
 
             try {
-                //if today is between start/end then timeout is 30 sec, else, make is 5 min
                 if (DateTime.Today >= ResultList.StartDate && DateTime.Today <= ResultList.EndDate) {
-                    return DateTime.UtcNow.AddSeconds( 18 );
+                    // If the match is going on today, then we can cache the result for 18 seconds if the result list is small.
+                    // If the result list is large, then we will cache the result for a longer period of time, since it takes longer to process the result list and it is more likely to change.
+                    var itemCount = ResultList.Items.Count;
+                    if (ResultList.Team) {
+                        if (itemCount <= 4) {
+                            return DateTime.UtcNow.AddSeconds( 18 );
+                        } else {
+                            return DateTime.UtcNow.AddSeconds( 18 + Math.Min( 102, itemCount << 3 ) );
+                        }
+                    } else {
+                        if (itemCount <= 24) {
+                            return DateTime.UtcNow.AddSeconds( 18 );
+                        } else {
+                            return DateTime.UtcNow.AddSeconds( 18 + Math.Min( 102, itemCount >> 2 ) );
+                        }
+                    }
                 } else {
+                    // If the match is not going on today, then we can cache the result for 5 minutes, since it is unlikely to change.
                     return DateTime.UtcNow.AddMinutes( 5 );
                 }
             } catch (Exception ex) {
