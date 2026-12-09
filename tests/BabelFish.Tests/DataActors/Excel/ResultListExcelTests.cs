@@ -12,7 +12,7 @@ namespace Scopos.BabelFish.Tests.DataActors.Excel {
             var client = new OrionMatchAPIClient();
 
             //12 athletes, one relay.
-            var matchId = new MatchID( "1.1.2026012816222333.0" );
+            var matchId = new MatchID( "1.1.2025121715384014.0" );
             var resultListName = "Individual - All";
 
             var getResultListResponse = await client.GetResultListPublicAsync( matchId, resultListName );

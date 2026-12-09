@@ -1,4 +1,5 @@
-using OfficeOpenXml;
+using System.Globalization;
+using ClosedXML.Excel;
 using Scopos.BabelFish.APIClients;
 using Scopos.BabelFish.DataActors.ResultListFormatter;
 using Scopos.BabelFish.DataModel.OrionMatch;
@@ -81,35 +82,37 @@ namespace Scopos.BabelFish.DataActors.Excel {
 
         /// <inheritdoc />
         public override byte[] GenerateExcel( string? filePath = null ) {
-            using (var package = new ExcelPackage()) {
-                foreach (var rlif in this.WorksheetData) {
-                    var worksheet = package.Workbook.Worksheets.Add( $"{this.TheList.Name}: {rlif.ResultListFormat.CommonName}" );
-                    PopulateWorksheet( worksheet, rlif );
-                }
-
-                if (filePath != null) {
-                    package.SaveAs( filePath );
-                }
-
-                // Setting the buffer to hold the bytes of the Excel file
-                var buffer = package.GetAsByteArray();
-
-                return buffer;
-
-                /*
-                //I think I should simply return the buffer, then the website handles displaying it.
-                return Convert.ToBase64String( buffer );
-                */
+            using var workbook = new XLWorkbook();
+            foreach (var rlif in this.WorksheetData) {
+                var name = GetWorksheetName( $"{this.TheList.Name}: {rlif.ResultListFormat.CommonName}" );
+                PopulateWorksheet( workbook.Worksheets.Add( name ), rlif );
             }
+
+            using var stream = new MemoryStream();
+            workbook.SaveAs( stream );
+            var buffer = stream.ToArray();
+            if (filePath != null)
+                File.WriteAllBytes( filePath, buffer );
+
+            return buffer;
         }
 
-        protected static void PopulateWorksheet( ExcelWorksheet worksheet, ResultListIntermediateFormatted rlif ) {
+        private static string GetWorksheetName( string name ) {
+            // Preserve the spaces and truncation EPPlus applied to report names.
+            foreach (char invalidCharacter in ":/\\?[]*")
+                name = name.Replace( invalidCharacter, ' ' );
+
+            return name.Length > 31 ? name.Substring( 0, 31 ) : name;
+        }
+
+        private static void PopulateWorksheet( IXLWorksheet worksheet, ResultListIntermediateFormatted rlif ) {
             int columnIndex = 1;
             int rowIndex = 1;
 
             foreach (var headerCell in rlif.GetShownHeaderRow()) {
-                worksheet.Cells[rowIndex, columnIndex].Value = headerCell.Text;
-                worksheet.Cells[rowIndex, columnIndex].Style.Font.Bold = true;
+                var cell = worksheet.Cell( rowIndex, columnIndex );
+                WriteText( cell, headerCell.Text );
+                cell.Style.Font.Bold = true;
                 columnIndex++;
             }
 
@@ -118,10 +121,37 @@ namespace Scopos.BabelFish.DataActors.Excel {
                     rowIndex++;
                     columnIndex = 1;
                     foreach (var cell in row.GetShownRow()) {
-                        worksheet.Cells[rowIndex, columnIndex].Value = ParseSmart( cell.Text );
+                        var worksheetCell = worksheet.Cell( rowIndex, columnIndex );
+                        switch (ParseSmart( cell.Text )) {
+                            case int integer:
+                                worksheetCell.Value = integer;
+                                break;
+                            case float number when float.IsNaN( number ):
+                                break;
+                            case float number when float.IsInfinity( number ):
+                                worksheetCell.Value = XLError.NumberInvalid;
+                                break;
+                            case float number:
+                                // Preserve the serialized single-precision value when writing an Excel double.
+                                worksheetCell.Value = double.Parse( number.ToString( "R", CultureInfo.InvariantCulture ), CultureInfo.InvariantCulture );
+                                break;
+                            default:
+                                WriteText( worksheetCell, cell.Text );
+                                break;
+                        }
                         columnIndex++;
                     }
                 }
+            }
+        }
+
+        private static void WriteText( IXLCell cell, string? text ) {
+            if (text?.StartsWith( "'", StringComparison.Ordinal ) == true) {
+                // ClosedXML interprets the first apostrophe as an Excel text prefix.
+                cell.Value = "'" + text;
+                cell.Style.IncludeQuotePrefix = false;
+            } else {
+                cell.Value = text;
             }
         }
 
