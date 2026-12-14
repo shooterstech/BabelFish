@@ -48,7 +48,7 @@ namespace Scopos.BabelFish.DataModel.Image {
         /// <inheritdoc />
         public bool HasMoreItems {
             get {
-                return !string.IsNullOrEmpty( NextToken );
+                return !string.IsNullOrEmpty( NextToken ) && NextToken != "0";
             }
         }
 

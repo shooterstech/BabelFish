@@ -1,10 +1,6 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json.Serialization;
 using Scopos.BabelFish.Converters.Microsoft;
 using Scopos.BabelFish.DataModel.Common;
-using Scopos.BabelFish.DataModel.Definitions;
 
 namespace Scopos.BabelFish.DataModel.SocialNetwork {
 
@@ -32,7 +28,7 @@ namespace Scopos.BabelFish.DataModel.SocialNetwork {
         /// <inheritdoc />
         public bool HasMoreItems {
             get {
-                return !string.IsNullOrEmpty( NextToken );
+                return !string.IsNullOrEmpty( NextToken ) && NextToken != "0";
             }
         }
 

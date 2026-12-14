@@ -484,7 +484,7 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
         [DefaultValue( false )]
         public bool HasMoreItems {
             get {
-                return !string.IsNullOrEmpty( NextToken );
+                return !string.IsNullOrEmpty( NextToken ) && NextToken != "0";
             }
         }
         #endregion

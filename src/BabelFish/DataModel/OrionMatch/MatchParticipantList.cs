@@ -70,7 +70,7 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
         [G_NS.JsonProperty( Order = 52 )]
         public bool HasMoreItems {
             get {
-                return !string.IsNullOrEmpty( NextToken );
+                return !string.IsNullOrEmpty( NextToken ) && NextToken != "0";
             }
         }
 

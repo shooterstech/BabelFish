@@ -34,7 +34,7 @@ namespace Scopos.BabelFish.DataModel.Clubs {
         /// <inheritdoc />
         public bool HasMoreItems {
             get {
-                return !string.IsNullOrEmpty( NextToken );
+                return !string.IsNullOrEmpty( NextToken ) && NextToken != "0";
             }
         }
 

@@ -26,7 +26,7 @@ namespace Scopos.BabelFish.DataModel.ScoreHistory {
         /// <inheritdoc />
         public bool HasMoreItems {
             get {
-                return !string.IsNullOrEmpty( NextToken );
+                return !string.IsNullOrEmpty( NextToken ) && NextToken != "0";
             }
         }
 
