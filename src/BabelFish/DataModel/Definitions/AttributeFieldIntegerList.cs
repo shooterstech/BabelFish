@@ -10,8 +10,8 @@ namespace Scopos.BabelFish.DataModel.Definitions {
             ValueType = ValueType.INTEGER;
         }
 
-		[G_NS.JsonProperty( Order = 12 )]
-		public AttributeValidationInteger ? Validation = null;
+        [G_NS.JsonProperty( Order = 12 )]
+        public AttributeValidationInteger? Validation = null;
 
         internal override dynamic DeserializeFromJsonElement( G_STJ.JsonElement value ) {
             if (value.ValueKind == G_STJ.JsonValueKind.Array) {
@@ -34,10 +34,19 @@ namespace Scopos.BabelFish.DataModel.Definitions {
                 return true;
 
             foreach (var item in value)
-                if (! Validation.ValidateFieldValue( item ))
+                if (!Validation.ValidateFieldValue( item ))
                     return false;
 
             return true;
+        }
+
+        /// <inheritdoc />
+        public override string ValidationErrorMessage {
+            get {
+                if (Validation == null)
+                    return DEFAULT_ERROR_MESSAGE;
+                return Validation.ErrorMessage;
+            }
         }
     }
 }

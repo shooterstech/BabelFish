@@ -85,5 +85,14 @@ namespace Scopos.BabelFish.DataModel.Definitions {
                 return true;
             }
         }
+
+        /// <inheritdoc />
+        public override string ValidationErrorMessage {
+            get {
+                if (Validation == null)
+                    return DEFAULT_ERROR_MESSAGE;
+                return Validation.ErrorMessage;
+            }
+        }
     }
 }

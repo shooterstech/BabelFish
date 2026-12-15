@@ -1,9 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization;
-using Scopos.BabelFish.Converters;
 
 namespace Scopos.BabelFish.DataModel.Definitions {
     public class AttributeFieldBoolean : AttributeField<bool> {
@@ -16,11 +11,11 @@ namespace Scopos.BabelFish.DataModel.Definitions {
             ValueType = ValueType.BOOLEAN;
         }
 
-		/// <summary>
-		/// The default value for this field. It is the value assigned to the field if the user does not enter one.
-		/// </summary>
-		[G_NS.JsonProperty( Order = 12 )]
-		public bool DefaultValue { get; set; } = false;
+        /// <summary>
+        /// The default value for this field. It is the value assigned to the field if the user does not enter one.
+        /// </summary>
+        [G_NS.JsonProperty( Order = 12 )]
+        public bool DefaultValue { get; set; } = false;
 
         /// <inheritdoc />
         internal override dynamic DeserializeFromJsonElement( JsonElement value ) {
@@ -43,6 +38,13 @@ namespace Scopos.BabelFish.DataModel.Definitions {
 
         public override bool ValidateFieldValue( bool value ) {
             return true;
+        }
+
+        /// <inheritdoc />
+        public override string ValidationErrorMessage {
+            get {
+                return DEFAULT_ERROR_MESSAGE;
+            }
         }
     }
 }

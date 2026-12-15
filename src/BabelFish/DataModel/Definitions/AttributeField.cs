@@ -61,6 +61,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
     public abstract class AttributeFieldBase : IReconfigurableRulebookObject {
 
         protected Logger _logger = LogManager.GetCurrentClassLogger();
+        protected const string DEFAULT_ERROR_MESSAGE = "The value entered is not valid for this field.";
 
         public AttributeFieldBase() {
             Required = false;
@@ -147,8 +148,8 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         /// When a AttributeValue is being serialized to be sent to the API, this function is called on each field value to allow for any necessary transformations before serialization.
         /// For example, if the field is a date, this function could be used to convert the date into a string format that the API expects.
         /// </summary>
-        /// <param name="value"></param>
-        /// <returns></returns>
+        /// <param name="value">Field value to serialize.</param>
+        /// <returns>Serialized field value.</returns>
         public virtual dynamic ValueForSerialization( dynamic value ) {
             return value;
         }
@@ -157,6 +158,17 @@ namespace Scopos.BabelFish.DataModel.Definitions {
 
         public abstract dynamic BaseGetDefaultValue();
 
+        /// <summary>
+        /// Validates whether a field value satisfies the base validation rules. Primarily, this checks if the value is of the correct type. If it is not, false is returned.
+        /// If it is, then the ValidateFieldValue method is called to perform any additional validation.
+        /// </summary>
+        /// <param name="value">Field value to validate.</param>
+        /// <returns>true if the value is valid according to the base rules; otherwise, false.</returns>
         public abstract bool BaseValidateFieldValue( dynamic value );
+
+        /// <summary>
+        /// If BaseValidateFieldValue() returns false this is the error message that should be displayed to the user.
+        /// </summary>
+        public abstract string ValidationErrorMessage { get; }
     }
 }
