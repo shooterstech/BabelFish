@@ -45,6 +45,12 @@ namespace Scopos.BabelFish.Converters.Microsoft {
                         else 
                             return JsonSerializer.Deserialize<AttributeFieldTimeSpan>( root.GetRawText(), options );
 
+                    case "SET NAME":
+                        if (multipleValues)
+                            return JsonSerializer.Deserialize<AttributeFieldSetNameList>( root.GetRawText(), options );
+                        else
+                            return JsonSerializer.Deserialize<AttributeFieldSetName>( root.GetRawText(), options );
+
                     case "STRING":
                         if (multipleValues)
                             return JsonSerializer.Deserialize<AttributeFieldStringList>( root.GetRawText(), options );
