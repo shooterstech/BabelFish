@@ -24,6 +24,11 @@ namespace Scopos.BabelFish.DataModel.Definitions {
             return ParseSetName( value?.ToString() ) is not null;
         }
 
+        /// <inheritdoc />
+        public override dynamic ValueForSerialization( dynamic value ) {
+            return ( (SetName)value ).ToString();
+        }
+
         internal override dynamic DeserializeFromJsonElement( G_STJ.JsonElement value ) {
             return ParseJsonSetName( value );
         }
