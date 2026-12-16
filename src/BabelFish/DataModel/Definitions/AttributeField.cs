@@ -61,7 +61,6 @@ namespace Scopos.BabelFish.DataModel.Definitions {
     public abstract class AttributeFieldBase : IReconfigurableRulebookObject {
 
         protected Logger _logger = LogManager.GetCurrentClassLogger();
-        protected const string DEFAULT_ERROR_MESSAGE = "The value entered is not valid for this field.";
 
         public AttributeFieldBase() {
             Required = false;

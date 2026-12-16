@@ -11,7 +11,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         [G_NS.JsonProperty( Order = 12 )]
-        public AttributeValidationDateTime Validation = new AttributeValidationDateTime();
+        public AttributeValidationDateTime Validation { get; set; } = new AttributeValidationDateTime();
 
         internal override dynamic DeserializeFromJsonElement( G_STJ.JsonElement value ) {
             if (value.ValueKind == G_STJ.JsonValueKind.Array) {
@@ -41,13 +41,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         /// <inheritdoc />
-        public override string ValidationErrorMessage {
-            get {
-                if (Validation == null)
-                    return DEFAULT_ERROR_MESSAGE;
-                return Validation.ErrorMessage;
-            }
-        }
+        public override string ValidationErrorMessage => AttributeValidationDateTime.GetErrorMessage( Validation );
 
         /// <summary>
         /// When a List DateTime value is being serialized to be sent to the API, we need to convert it into a string format that the API expects.

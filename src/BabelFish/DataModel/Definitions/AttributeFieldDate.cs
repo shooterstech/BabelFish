@@ -41,13 +41,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         /// <inheritdoc />
-        public override string ValidationErrorMessage {
-            get {
-                if (Validation == null)
-                    return DEFAULT_ERROR_MESSAGE;
-                return Validation.ErrorMessage;
-            }
-        }
+        public override string ValidationErrorMessage => AttributeValidationDate.GetErrorMessage( Validation );
 
         public override bool ValidateFieldValue( DateTime value ) {
             if (Validation == null)

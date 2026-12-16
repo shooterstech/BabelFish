@@ -11,7 +11,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         [G_NS.JsonProperty( Order = 12 )]
-        public AttributeValidationInteger? Validation = null;
+        public AttributeValidationInteger? Validation { get; set; } = null;
 
         internal override dynamic DeserializeFromJsonElement( G_STJ.JsonElement value ) {
             if (value.ValueKind == G_STJ.JsonValueKind.Array) {
@@ -41,12 +41,6 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         /// <inheritdoc />
-        public override string ValidationErrorMessage {
-            get {
-                if (Validation == null)
-                    return DEFAULT_ERROR_MESSAGE;
-                return Validation.ErrorMessage;
-            }
-        }
+        public override string ValidationErrorMessage => AttributeValidationInteger.GetErrorMessage( Validation );
     }
 }

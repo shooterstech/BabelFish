@@ -41,13 +41,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         /// <inheritdoc />
-        public override string ValidationErrorMessage {
-            get {
-                if (Validation == null)
-                    return DEFAULT_ERROR_MESSAGE;
-                return Validation.ErrorMessage;
-            }
-        }
+        public override string ValidationErrorMessage => AttributeValidationDate.GetErrorMessage( Validation );
 
         /// <summary>
         /// When a List of DateTime value is being serialized to be sent to the API, we need to convert it into a string format that the API expects.

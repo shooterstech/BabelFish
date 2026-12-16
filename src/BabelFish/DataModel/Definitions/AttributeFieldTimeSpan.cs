@@ -20,7 +20,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         public float? DefaultValue { get; set; } = null;
 
         [G_NS.JsonProperty( Order = 12 )]
-        public AttributeValidationTimeSpan? Validation = null;
+        public AttributeValidationTimeSpan? Validation { get; set; } = null;
 
         internal override dynamic DeserializeFromJsonElement( JsonElement value ) {
             if (value.ValueKind == JsonValueKind.Number) {
@@ -47,13 +47,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         /// <inheritdoc />
-        public override string ValidationErrorMessage {
-            get {
-                if (Validation == null)
-                    return DEFAULT_ERROR_MESSAGE;
-                return Validation.ErrorMessage;
-            }
-        }
+        public override string ValidationErrorMessage => AttributeValidationTimeSpan.GetErrorMessage( Validation );
     }
 
     public class AttributeValidationTimeSpan : AttributeValidation<float> {

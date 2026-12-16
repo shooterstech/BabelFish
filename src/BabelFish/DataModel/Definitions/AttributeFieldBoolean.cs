@@ -43,7 +43,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         /// <inheritdoc />
         public override string ValidationErrorMessage {
             get {
-                return DEFAULT_ERROR_MESSAGE;
+                return AttributeValidation<bool>.DEFAULT_ERROR_MESSAGE;
             }
         }
     }

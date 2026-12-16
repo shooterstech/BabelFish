@@ -20,7 +20,18 @@ namespace Scopos.BabelFish.DataModel.Definitions {
 
 
         [G_NS.JsonProperty( Order = 12 )]
-        public AttributeValidationInteger? Validation = null;
+        public AttributeValidationInteger Validation { get; set; } = new AttributeValidationInteger();
+
+        /// <summary>
+        /// NewtonSoft helper method, indicates whether validation settings contain serializable range constraints.
+        /// </summary>
+        /// <remarks>Used by serializers that follow the <c>ShouldSerialize*</c> pattern to determine
+        /// whether to include validation data.</remarks>
+        /// <returns><c>true</c> when <c>Validation</c> is not <c>null</c> and either <c>MinValue</c> or <c>MaxValue</c> is set;
+        /// otherwise, <c>false</c>.</returns>
+        public bool ShouldSerializeValidation() {
+            return Validation != null && (Validation.MinValue != null || Validation.MaxValue != null);
+        }
 
         internal override dynamic DeserializeFromJsonElement( JsonElement value ) {
             if (value.ValueKind == JsonValueKind.Number) {
@@ -45,13 +56,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         /// <inheritdoc />
-        public override string ValidationErrorMessage {
-            get {
-                if (Validation == null)
-                    return DEFAULT_ERROR_MESSAGE;
-                return Validation.ErrorMessage;
-            }
-        }
+        public override string ValidationErrorMessage => AttributeValidationInteger.GetErrorMessage( Validation );
     }
 
     public class AttributeValidationInteger : AttributeValidation<int> {
