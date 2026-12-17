@@ -70,6 +70,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         /// <summary>
         /// Name given to this field. It is unique within the parent ATTRIBUTE.
         /// </summary>
+        [G_STJ_SER.JsonPropertyOrder( 1 )]
         [G_NS.JsonProperty( Order = 1 )]
         public string FieldName { get; set; } = string.Empty;
 
@@ -80,6 +81,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         /// entering ATTRIBUTE VALUES. In a Simple Attribute, it is customarily the same value as 
         /// the parent's (ATTRIBUTE's) DisplayName.
         /// </summary>
+        [G_STJ_SER.JsonPropertyOrder( 2 )]
         [G_NS.JsonProperty( Order = 2 )]
         public string DisplayName {
             get {
@@ -98,12 +100,14 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         /// <summary>
         /// The type of data that this field will hold.
         /// </summary>
+        [G_STJ_SER.JsonPropertyOrder( 3 )]
         [G_NS.JsonProperty( Order = 3, DefaultValueHandling = G_NS.DefaultValueHandling.Include )]
         public ValueType ValueType { get; protected set; } = ValueType.STRING;
 
         /// <summary>
         /// Human readable description of what this feild represents. 
         /// </summary>
+        [G_STJ_SER.JsonPropertyOrder( 4 )]
         [G_NS.JsonProperty( Order = 4 )]
         public string Description { get; set; } = string.Empty;
 
@@ -111,6 +115,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         /// True if the user may enter multiple values in this field (in other words, its a list). 
         /// False if the user may only enter one value.
         /// </summary>
+        [G_STJ_SER.JsonPropertyOrder( 5 )]
         [G_NS.JsonProperty( Order = 5, DefaultValueHandling = G_NS.DefaultValueHandling.Include )]
         [DefaultValue( false )]
         public bool MultipleValues { get; protected set; } = false;
@@ -119,14 +124,25 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         /// In an ATTRIBUTE that has MultipleValues set to true, Key determines the unique identifier in the list. 
         /// Exactly one AttributeField within an ATTRIBUTE must have Key set to true.
         /// </summary>
+        [G_STJ_SER.JsonPropertyOrder( 21 )]
         [G_NS.JsonProperty( Order = 21 )]
         public bool Key { get; set; } = false;
 
         /// <summary>
         /// True if the user is required to enter a value. False if the user desn't have to. If the user doesn't have to, then the DefaultValue is applied.
         /// </summary>
+        [G_STJ_SER.JsonPropertyOrder( 22 )]
         [G_NS.JsonProperty( Order = 22 )]
         public bool Required { get; set; } = false;
+
+        /// <summary>
+        /// Marks the field whose value is stored for user searches. At most one field may be
+        /// marked, and both the attribute and the marked field must be single-valued.
+        /// </summary>
+        [G_STJ_SER.JsonPropertyOrder( 23 )]
+        [G_STJ_SER.JsonIgnore( Condition = G_STJ_SER.JsonIgnoreCondition.WhenWritingDefault )]
+        [G_NS.JsonProperty( Order = 23, DefaultValueHandling = G_NS.DefaultValueHandling.Ignore )]
+        public bool StoredValue { get; set; } = false;
 
         /// <inheritdoc/>
         [G_NS.JsonProperty( Order = 99, DefaultValueHandling = G_NS.DefaultValueHandling.Ignore )]
@@ -168,6 +184,8 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         /// <summary>
         /// If BaseValidateFieldValue() returns false this is the error message that should be displayed to the user.
         /// </summary>
+        [G_STJ_SER.JsonIgnore]
+        [G_NS.JsonIgnore]
         public abstract string ValidationErrorMessage { get; }
     }
 }

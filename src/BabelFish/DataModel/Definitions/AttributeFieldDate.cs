@@ -41,6 +41,8 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         /// <inheritdoc />
+        [G_STJ_SER.JsonIgnore]
+        [G_NS.JsonIgnore]
         public override string ValidationErrorMessage => AttributeValidationDate.GetErrorMessage( Validation );
 
         public override bool ValidateFieldValue( DateTime value ) {

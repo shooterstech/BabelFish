@@ -7,6 +7,8 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         /// <inheritdoc />
+        [G_STJ_SER.JsonIgnore]
+        [G_NS.JsonIgnore]
         public override string ValidationErrorMessage => "Enter a valid set name for each item.";
 
         public override List<SetName> GetDefaultValue() {

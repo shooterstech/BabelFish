@@ -115,6 +115,14 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         public List<string> Tags { get; set; } = new List<string>();
 
         /// <summary>
+        /// Indicates that when a search for Definitions is performed, this Definition should be included in the search results. If false, it will not be included in search results.
+        /// </summary>
+		[G_STJ_SER.JsonPropertyOrder( 97 )]
+        [G_NS.JsonProperty( Order = 97 )]
+        [DefaultValue( true )]
+        public bool IncludeInSearch { get; set; } = true;
+
+        /// <summary>
         /// The Version string of the JSON document.
         /// </summary>
         [G_STJ_SER.JsonPropertyOrder( 98 )]

@@ -102,6 +102,18 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         public VisibilityOption DefaultVisibility { get; set; } = VisibilityOption.PUBLIC;
 
         /// <summary>
+        /// Returns the selectable visibility levels up to MaxVisibility, most visible first.
+        /// Internal is retained for existing data but is not offered for selection.
+        /// </summary>
+        public List<VisibilityOption> GetVisibilityOptions() {
+            var options = new List<VisibilityOption> {
+                VisibilityOption.PUBLIC, VisibilityOption.PROTECTED, VisibilityOption.PRIVATE
+            };
+            options.RemoveAll( option => option > MaxVisibility );
+            return options;
+        }
+
+        /// <summary>
         /// Indicates if multiple field values may be assigned in the resulting ATTRIBUTE VALUEs.
         /// </summary>
         [G_STJ_SER.JsonPropertyOrder( 15 )]

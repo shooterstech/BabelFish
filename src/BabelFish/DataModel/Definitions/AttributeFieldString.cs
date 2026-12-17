@@ -80,6 +80,8 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         }
 
         /// <inheritdoc />
+        [G_STJ_SER.JsonIgnore]
+        [G_NS.JsonIgnore]
         public override string ValidationErrorMessage => AttributeValidationString.GetErrorMessage( Validation );
     }
 
