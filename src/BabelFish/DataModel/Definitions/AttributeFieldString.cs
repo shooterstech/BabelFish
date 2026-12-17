@@ -34,6 +34,19 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         [G_NS.JsonProperty( Order = 13 )]
         public List<AttributeValueOption<string>> Values { get; set; } = new List<AttributeValueOption<string>>();
 
+        /// <summary>
+        /// Determines whether the Values collection should be serialized.
+        /// </summary>
+        /// <remarks>Used by serializers that honor the ShouldSerialize{PropertyName} pattern to omit
+        /// empty collections.</remarks>
+        /// <returns>true if Values contains at least one element; otherwise, false.</returns>
+        public bool ShouldSerializeValues() {
+            return Values.Count > 0;
+        }
+
+        /// <summary>
+        /// Validation settings that define allowed content for the attribute string.
+        /// </summary>
         [G_NS.JsonProperty( Order = 14 )]
         public AttributeValidationString? Validation { get; set; } = null;
 

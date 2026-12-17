@@ -120,6 +120,8 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         [DefaultValue( false )]
         public bool MultipleValues { get; protected set; } = false;
 
+        /* Json Ordering values 6 through 20 are reserved for the concrete classes to use for their own properties. */
+
         /// <summary>
         /// In an ATTRIBUTE that has MultipleValues set to true, Key determines the unique identifier in the list. 
         /// Exactly one AttributeField within an ATTRIBUTE must have Key set to true.
