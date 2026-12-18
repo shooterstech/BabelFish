@@ -36,6 +36,7 @@ namespace Scopos.BabelFish.DataModel.ScoreHistory {
         /// The Match ID that this score was shot in. An empty string means the match ID is 
         /// either not known, or the score was entered manually. 
         /// </summary>
+        [G_STJ_SER.JsonConverter( typeof( G_BF_STJ_CONV.ScoreHistoryMatchIdConverter ) )]
         public MatchID MatchID { get; set; } = MatchID.DEFAULT;
 
         public string MatchLocation { get; set; } = "";

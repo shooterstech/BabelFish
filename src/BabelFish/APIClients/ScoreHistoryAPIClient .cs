@@ -13,6 +13,29 @@ using Scopos.BabelFish.Runtime;
 namespace Scopos.BabelFish.APIClients {
     public class ScoreHistoryAPIClient : APIClient<ScoreHistoryAPIClient> {
 
+        /// <summary>Get competition records using the access mode selected by the request.</summary>
+        public async Task<GetScoreRecordsAbstractResponse> GetScoreRecordsAsync( GetScoreRecordsAbstractRequest requestParameters ) {
+            if (requestParameters is GetScoreRecordsPublicRequest publicRequest)
+                return await GetScoreRecordsPublicAsync( publicRequest ).ConfigureAwait( false );
+            if (requestParameters is GetScoreRecordsAuthenticatedRequest authenticatedRequest)
+                return await GetScoreRecordsAuthenticatedAsync( authenticatedRequest ).ConfigureAwait( false );
+            throw new ArgumentException( "Unsupported score records request.", nameof( requestParameters ) );
+        }
+
+        /// <summary>Get public competition records for the specified athletes.</summary>
+        public async Task<GetScoreRecordsPublicResponse> GetScoreRecordsPublicAsync( GetScoreRecordsPublicRequest requestParameters ) {
+            var response = new GetScoreRecordsPublicResponse( requestParameters );
+            await CallAPIAsync( requestParameters, response ).ConfigureAwait( false );
+            return response;
+        }
+
+        /// <summary>Get the caller's records or those of authorized athletes.</summary>
+        public async Task<GetScoreRecordsAuthenticatedResponse> GetScoreRecordsAuthenticatedAsync( GetScoreRecordsAuthenticatedRequest requestParameters ) {
+            var response = new GetScoreRecordsAuthenticatedResponse( requestParameters );
+            await CallAPIAsync( requestParameters, response ).ConfigureAwait( false );
+            return response;
+        }
+
         /// <summary>
         /// Instantiate client
         /// </summary>

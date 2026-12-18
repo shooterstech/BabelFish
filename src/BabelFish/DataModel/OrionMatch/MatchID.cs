@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Globalization;
 using Scopos.BabelFish.DataModel.Clubs;
 
 namespace Scopos.BabelFish.DataModel.OrionMatch {
@@ -21,6 +22,8 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
 
         private long _domainID = 1;
         private long _componentID = 0;
+        private readonly string? _manualUserSegment;
+        private string ComponentText => _manualUserSegment ?? _componentID.ToString( CultureInfo.InvariantCulture );
         private long _primaryMatchID = 0;
         private long _subMatchID = 0;
 
@@ -45,11 +48,20 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
 
             if (parts.Length == 4
              && long.TryParse( parts[0], out _domainID ) && _domainID > 0
-             && long.TryParse( parts[1], out _componentID ) && _componentID >= 0 // The Component ID, which usually identifiess the account number, is normally not zero. If it is zero it represents a test-only club account.
              && long.TryParse( parts[2], out _primaryMatchID ) && _primaryMatchID > 0
              && long.TryParse( parts[3], out _subMatchID ) && _subMatchID >= 0) {
-                //Expected Match ID format
-                return;
+                // PostScoreHistory uses the first UUID segment for manual entries. Preserve
+                // its spelling for URLs and updates, even when it contains only digits.
+                bool numeric = long.TryParse( parts[1], out _componentID ) && _componentID >= 0;
+                if (_domainID == 2 && ManuallyEntered && parts[1].Length == 8
+                    && long.TryParse( parts[1], NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out long hex )) {
+                    _manualUserSegment = parts[1];
+                    if (!numeric)
+                        _componentID = hex;
+                    return;
+                }
+                if (numeric)
+                    return;
             }
 
             throw new FormatException( $"The match ID {fullMatchID} is not in the expected Match ID format" );
@@ -136,7 +148,7 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
             StringBuilder id = new StringBuilder();
             id.Append( _domainID );
             id.Append( '.' );
-            id.Append( _componentID );
+            id.Append( ComponentText );
             id.Append( '.' );
             id.Append( _primaryMatchID );
             id.Append( '.' );
@@ -310,7 +322,7 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
                 return false;
 
             return (this.DomainID == other.DomainID
-                && this.ComponentID == other.ComponentID
+                && this.ComponentText == other.ComponentText
                 && this.PrimaryMatchID == other.PrimaryMatchID
                 && this.SubMatchID == other.SubMatchID);
         }

@@ -65,6 +65,31 @@ namespace Scopos.BabelFish.APIClients {
             return response;
         }
 
+        /// <summary>
+        /// Pairs an Athena target and monitor using PairAthenaESTUnits_v2 on AuthAPI.
+        /// The caller must own both units or have the Superuser or Support Team global role.
+        /// </summary>
+        /// <param name="request">The authenticated pairing request.</param>
+        /// <returns>The pairing result, including thing names, region, and success.</returns>
+        public async Task<PairAthenaESTUnitsAuthenticatedResponse> PairAthenaESTUnitsAuthenticatedAsync( PairAthenaESTUnitsAuthenticatedRequest request ) {
+            var response = new PairAthenaESTUnitsAuthenticatedResponse( request );
+
+            await this.CallAPIAsync( request, response ).ConfigureAwait( false );
+
+            return response;
+        }
+
+        /// <summary>
+        /// Pairs an Athena target and monitor specified by IoT thing name, in either order.
+        /// </summary>
+        /// <param name="thingName">One unit's IoT thing name.</param>
+        /// <param name="otherThingName">The other unit's IoT thing name.</param>
+        /// <param name="credentials">The logged-in user's credentials.</param>
+        /// <returns>The pairing result.</returns>
+        public Task<PairAthenaESTUnitsAuthenticatedResponse> PairAthenaESTUnitsAuthenticatedAsync( string thingName, string otherThingName, UserAuthentication credentials ) {
+            return PairAthenaESTUnitsAuthenticatedAsync( new PairAthenaESTUnitsAuthenticatedRequest( thingName, otherThingName, credentials ) );
+        }
+
         public async Task<RemoveThingOwnershipResponse> RemoveThingOwnershipAsync( RemoveThingOwnershipRequest request ) {
 
             var response = new RemoveThingOwnershipResponse( request );
