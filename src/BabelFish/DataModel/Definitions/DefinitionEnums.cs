@@ -1136,6 +1136,13 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         /// </summary>
         [Description( "BOOLEAN" )]
         [EnumMember( Value = "BOOLEAN" )]
-        BOOLEAN
+        BOOLEAN,
+
+        /// <summary>
+        /// C# implementations should use SetName objects.
+        /// </summary>
+        [Description( "SETNAME" )]
+        [EnumMember( Value = "SETNAME" )]
+        SETNAME
     }
 }

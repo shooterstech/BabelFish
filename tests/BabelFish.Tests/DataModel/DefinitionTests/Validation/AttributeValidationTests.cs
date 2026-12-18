@@ -7,7 +7,7 @@ using Attribute = Scopos.BabelFish.DataModel.Definitions.Attribute;
 
 namespace Scopos.BabelFish.Tests.DataModel.Definition.Validation {
     [TestClass]
-    public class AttributeValidationTests : BaseTestClass {
+    public class AttributeApiValidationTests : BaseTestClass {
 
         [TestMethod]
         public async Task HappyPathAttributeValid() {
@@ -22,6 +22,32 @@ namespace Scopos.BabelFish.Tests.DataModel.Definition.Validation {
             var valid = await validation.IsSatisfiedByAsync( candidate );
 
             Assert.IsTrue( valid, string.Join( ", ", validation.Messages ) );
+        }
+
+    }
+
+    [TestClass]
+    public class AttributeValidationTests {
+        [TestMethod]
+        [DataRow( false, false, false, false, true, DisplayName = "No stored field" )]
+        [DataRow( true, false, false, false, true, DisplayName = "Multi-valued attribute without a stored field" )]
+        [DataRow( false, true, false, false, true, DisplayName = "One stored field alongside an unmarked list" )]
+        [DataRow( false, true, true, false, false, DisplayName = "Two stored fields" )]
+        [DataRow( true, true, false, false, false, DisplayName = "Stored field on a multi-valued attribute" )]
+        [DataRow( false, false, false, true, false, DisplayName = "Stored list field" )]
+        public async Task ValidateStoredFields( bool multipleValues, bool storeName, bool storeId, bool storeAliases, bool expected ) {
+            var attribute = new Attribute {
+                MultipleValues = multipleValues,
+                Fields = {
+                    new AttributeFieldString { FieldName = "Name", StoredValue = storeName },
+                    new AttributeFieldInteger { FieldName = "Id", StoredValue = storeId },
+                    new AttributeFieldStringList { FieldName = "Aliases", StoredValue = storeAliases }
+                }
+            };
+
+            var specification = new IsAttributeStoredValueValid();
+            Assert.AreEqual( expected, await specification.IsSatisfiedByAsync( attribute ) );
+            Assert.AreEqual( expected, specification.Messages.Count == 0 );
         }
 
         [TestMethod]

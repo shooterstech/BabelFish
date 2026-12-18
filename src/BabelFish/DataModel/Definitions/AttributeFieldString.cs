@@ -34,8 +34,21 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         [G_NS.JsonProperty( Order = 13 )]
         public List<AttributeValueOption<string>> Values { get; set; } = new List<AttributeValueOption<string>>();
 
+        /// <summary>
+        /// Determines whether the Values collection should be serialized.
+        /// </summary>
+        /// <remarks>Used by serializers that honor the ShouldSerialize{PropertyName} pattern to omit
+        /// empty collections.</remarks>
+        /// <returns>true if Values contains at least one element; otherwise, false.</returns>
+        public bool ShouldSerializeValues() {
+            return Values.Count > 0;
+        }
+
+        /// <summary>
+        /// Validation settings that define allowed content for the attribute string.
+        /// </summary>
         [G_NS.JsonProperty( Order = 14 )]
-        public AttributeValidationString? Validation = null;
+        public AttributeValidationString? Validation { get; set; } = null;
 
         internal override dynamic DeserializeFromJsonElement( G_STJ.JsonElement value ) {
             if (value.ValueKind == G_STJ.JsonValueKind.String) {
@@ -78,6 +91,11 @@ namespace Scopos.BabelFish.DataModel.Definitions {
                 return Validation.ValidateFieldValue( value );
             }
         }
+
+        /// <inheritdoc />
+        [G_STJ_SER.JsonIgnore]
+        [G_NS.JsonIgnore]
+        public override string ValidationErrorMessage => AttributeValidationString.GetErrorMessage( Validation );
     }
 
     public class AttributeValidationString : AttributeValidation<string> {
@@ -92,7 +110,23 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         [DefaultValue( "" )]
         public string Regex { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Gets or sets the minimum allowed length of the string. If null, no minimum length is enforced.
+        /// </summary>
+        public int? MinLength { get; set; } = null;
+
+        /// <summary>
+        /// Gets or sets the maximum allowed length for the string. If null, no maximum length is enforced.
+        /// </summary>
+        public int? MaxLength { get; set; } = null;
+
         public override bool ValidateFieldValue( string value ) {
+            if (MinLength.HasValue && value.Length < MinLength.Value)
+                return false;
+
+            if (MaxLength.HasValue && value.Length > MaxLength.Value)
+                return false;
+
             return System.Text.RegularExpressions.Regex.IsMatch( value, this.Regex );
         }
     }

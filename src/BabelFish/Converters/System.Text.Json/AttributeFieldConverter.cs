@@ -1,9 +1,6 @@
-﻿using Scopos.BabelFish.DataModel.Definitions;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Scopos.BabelFish.DataModel.Definitions;
 
 namespace Scopos.BabelFish.Converters.Microsoft {
     public class AttributeFieldConverter : JsonConverter<AttributeFieldBase> {
@@ -14,14 +11,14 @@ namespace Scopos.BabelFish.Converters.Microsoft {
                 bool multipleValues;
                 string valueType;
 
-                if (root.TryGetProperty( "MultipleValues", out JsonElement mv ) 
-                    && (mv.ValueKind == JsonValueKind.True || mv.ValueKind == JsonValueKind.False) )
+                if (root.TryGetProperty( "MultipleValues", out JsonElement mv )
+                    && (mv.ValueKind == JsonValueKind.True || mv.ValueKind == JsonValueKind.False))
                     multipleValues = mv.GetBoolean();
                 else
                     multipleValues = false;
 
                 if (root.TryGetProperty( "ValueType", out JsonElement vt )
-                    && vt.ValueKind == JsonValueKind.String )
+                    && vt.ValueKind == JsonValueKind.String)
                     valueType = vt.GetString();
                 else
                     valueType = "STIRNG";
@@ -42,8 +39,14 @@ namespace Scopos.BabelFish.Converters.Microsoft {
                     case "TIME SPAN":
                         if (multipleValues)
                             return JsonSerializer.Deserialize<AttributeFieldTimeSpanList>( root.GetRawText(), options );
-                        else 
+                        else
                             return JsonSerializer.Deserialize<AttributeFieldTimeSpan>( root.GetRawText(), options );
+
+                    case "SETNAME":
+                        if (multipleValues)
+                            return JsonSerializer.Deserialize<AttributeFieldSetNameList>( root.GetRawText(), options );
+                        else
+                            return JsonSerializer.Deserialize<AttributeFieldSetName>( root.GetRawText(), options );
 
                     case "STRING":
                         if (multipleValues)

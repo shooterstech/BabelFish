@@ -96,7 +96,7 @@ namespace Scopos.BabelFish.DataActors.Specification.Definitions {
 
             if (!await spanningColumns.IsSatisfiedByAsync( candidate )) {
                 valid = false;
-                Messages.AddRange( fieldNames.Messages );
+                Messages.AddRange( spanningColumns.Messages );
             }
 
             if (!await scoreConfigNames.IsSatisfiedByAsync( candidate )) {
@@ -252,7 +252,7 @@ namespace Scopos.BabelFish.DataActors.Specification.Definitions {
             foreach (var column in candidate.Format.Columns) {
 
                 if (column.Spanning is not null && !column.Spanning.IsEmpty)
-                    columnsWithSpanning.Add( columnIndex++ );
+                    columnsWithSpanning.Add( columnIndex );
 
                 columnIndex++;
             }

@@ -10,8 +10,8 @@ namespace Scopos.BabelFish.DataModel.Definitions {
             ValueType = ValueType.TIME_SPAN;
         }
 
-		[G_NS.JsonProperty( Order = 12 )]
-		public AttributeValidationTimeSpan ? Validation = null;
+        [G_NS.JsonProperty( Order = 12 )]
+        public AttributeValidationTimeSpan? Validation { get; set; } = null;
 
         internal override dynamic DeserializeFromJsonElement( G_STJ.JsonElement value ) {
             if (value.ValueKind == G_STJ.JsonValueKind.Array) {
@@ -37,5 +37,10 @@ namespace Scopos.BabelFish.DataModel.Definitions {
 
             return true;
         }
+
+        /// <inheritdoc />
+        [G_STJ_SER.JsonIgnore]
+        [G_NS.JsonIgnore]
+        public override string ValidationErrorMessage => AttributeValidationTimeSpan.GetErrorMessage( Validation );
     }
 }

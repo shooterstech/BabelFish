@@ -40,6 +40,11 @@ namespace Scopos.BabelFish.DataModel.Definitions {
             return (DateTime)DefaultValue;
         }
 
+        /// <inheritdoc />
+        [G_STJ_SER.JsonIgnore]
+        [G_NS.JsonIgnore]
+        public override string ValidationErrorMessage => AttributeValidationDate.GetErrorMessage( Validation );
+
         public override bool ValidateFieldValue( DateTime value ) {
             if (Validation == null)
                 return true;

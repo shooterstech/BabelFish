@@ -40,6 +40,11 @@ namespace Scopos.BabelFish.DataModel.Definitions {
             return true;
         }
 
+        /// <inheritdoc />
+        [G_STJ_SER.JsonIgnore]
+        [G_NS.JsonIgnore]
+        public override string ValidationErrorMessage => AttributeValidationDate.GetErrorMessage( Validation );
+
         /// <summary>
         /// When a List of DateTime value is being serialized to be sent to the API, we need to convert it into a string format that the API expects.
         /// This method handles that conversion, specifically to the "yyyy-MM-dd" format for dates.

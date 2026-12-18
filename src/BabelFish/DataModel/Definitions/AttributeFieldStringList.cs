@@ -29,7 +29,7 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         public List<AttributeValueOption<string>> Values { get; set; } = new List<AttributeValueOption<string>>();
 
         [G_NS.JsonProperty( Order = 13 )]
-        public AttributeValidationString? Validation = null;
+        public AttributeValidationString? Validation { get; set; } = null;
 
         internal override dynamic DeserializeFromJsonElement( G_STJ.JsonElement value ) {
             List<string> list = new List<string>();
@@ -85,5 +85,10 @@ namespace Scopos.BabelFish.DataModel.Definitions {
                 return true;
             }
         }
+
+        /// <inheritdoc />
+        [G_STJ_SER.JsonIgnore]
+        [G_NS.JsonIgnore]
+        public override string ValidationErrorMessage => AttributeValidationString.GetErrorMessage( Validation );
     }
 }

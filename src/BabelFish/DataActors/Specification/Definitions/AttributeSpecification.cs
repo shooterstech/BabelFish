@@ -66,6 +66,7 @@ namespace Scopos.BabelFish.DataActors.Specification.Definitions {
             var fieldNameUnique = new IsAttributeFieldNameUnique();
             var fieldNotEmpty = new IsAttributeFieldNotEmpty();
             var fieldDefaultValue = new IsAttributeFieldDefaultValueValid();
+            var storedValue = new IsAttributeStoredValueValid();
             var groupByProperty = new IsAttributeGroupByPriorityValid();
 
             if (!await displayName.IsSatisfiedByAsync( candidate )) {
@@ -96,6 +97,11 @@ namespace Scopos.BabelFish.DataActors.Specification.Definitions {
             if (!await fieldDefaultValue.IsSatisfiedByAsync( candidate )) {
                 valid = false;
                 Messages.AddRange( fieldDefaultValue.Messages );
+            }
+
+            if (!await storedValue.IsSatisfiedByAsync( candidate )) {
+                valid = false;
+                Messages.AddRange( storedValue.Messages );
             }
 
             if (!await groupByProperty.IsSatisfiedByAsync( candidate )) {
@@ -221,6 +227,34 @@ namespace Scopos.BabelFish.DataActors.Specification.Definitions {
             }
 
             return valid;
+        }
+    }
+
+    /// <summary>
+    /// Checks that the optional stored field identifies a single searchable value.
+    /// </summary>
+    public class IsAttributeStoredValueValid : CompositeSpecification<Attribute> {
+
+        /// <inheritdoc/>
+        public override Task<bool> IsSatisfiedByAsync( Attribute candidate ) {
+            Messages.Clear();
+
+            var storedFields = candidate.Fields?.Where( field => field.StoredValue ).ToList();
+            if (storedFields == null || storedFields.Count == 0)
+                return Task.FromResult( true );
+
+            if (storedFields.Count > 1)
+                Messages.Add( "Only one AttributeField may have StoredValue set to true." );
+
+            if (candidate.MultipleValues)
+                Messages.Add( "StoredValue cannot be set to true when the Attribute allows multiple values." );
+
+            foreach (var field in storedFields) {
+                if (field.MultipleValues)
+                    Messages.Add( $"The AttributeField '{field.FieldName}' cannot have StoredValue set to true because it allows multiple values." );
+            }
+
+            return Task.FromResult( Messages.Count == 0 );
         }
     }
 
