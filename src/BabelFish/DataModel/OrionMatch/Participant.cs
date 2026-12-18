@@ -19,7 +19,7 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
 
         /// <summary>
         /// The expected maximum length of the DisplayNameShort property. This is not a hard limit,
-        /// but by convention DisplayNameShorts should be 24 characters or less. DisplayName may be any length.
+        /// but by convention DisplayNameShorts should be 24 characters or less.
         /// <para>24 characters was experimentally choosen.</para>
         /// </summary>
         public const int DISPLAY_NAME_SHORT_MAX_LENGTH = 24;
@@ -104,7 +104,8 @@ namespace Scopos.BabelFish.DataModel.OrionMatch {
 
         #region Data Model Properties
         /// <summary>
-        /// When a competitor's name is displayed, this is the value that is displayed vy default.
+        /// The name displayed by default for a competitor.
+        /// <para>The database table enforces a maximum length of 128 characters for <see cref="DisplayName"/>.</para>
         /// <para>Alternatively, on a reduced width screen a shorter display name is returned using <see cref="GetDisplayNameShort()"/>.</para>
         /// <para>By default, the DisplayName is calculated based on other properties of the Participant, such as FamilyName and GivenName for an Individual, or TeamName for a Team.
         /// If those properties are modified after the DisplayName is set, the DisplayName will not automatically update to reflect those changes.

@@ -110,7 +110,23 @@ namespace Scopos.BabelFish.DataModel.Definitions {
         [DefaultValue( "" )]
         public string Regex { get; set; } = string.Empty;
 
+        /// <summary>
+        /// Gets or sets the minimum allowed length of the string. If null, no minimum length is enforced.
+        /// </summary>
+        public int? MinLength { get; set; } = null;
+
+        /// <summary>
+        /// Gets or sets the maximum allowed length for the string. If null, no maximum length is enforced.
+        /// </summary>
+        public int? MaxLength { get; set; } = null;
+
         public override bool ValidateFieldValue( string value ) {
+            if (MinLength.HasValue && value.Length < MinLength.Value)
+                return false;
+
+            if (MaxLength.HasValue && value.Length > MaxLength.Value)
+                return false;
+
             return System.Text.RegularExpressions.Regex.IsMatch( value, this.Regex );
         }
     }
